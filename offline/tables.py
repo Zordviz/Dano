@@ -35,13 +35,9 @@ def summary(ds):
                     for ix in np.array_split(np.arange(len(z)),len(z)//5)])
         assert len(groups)==81
         write('rank'+track,groups)
-    # Separately check frozen CBMs. Reconstructed inputs are NOT the reference ranking.
-    from backend.h14 import adapters
-    x=ds.x.set_index('id').loc[q.index].reset_index()
-    for tr,adapter in adapters.items():
-        p=adapter.score_applications(ds,x)
-        assert len(p)==len(q) and np.isfinite(list(p.values())).all()
-        print('Reconstructed (not served)',tr,len(p),'mean abs difference',np.mean(abs(np.array(list(p.values()))-q[tr].values)),flush=True)
+    # Reproduce the author export with frozen CatBoost weights and pre-test calibration.
+    from .author_check import check
+    check()
 
 def simulations(ds):
     p=Scenario(start=START.date(),end=(END-D).date())

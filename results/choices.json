@@ -1,0 +1,197 @@
+{
+  "incoming_1": {
+    "base": "weekday4",
+    "alpha": 0.1,
+    "classic": "holt",
+    "winner": "chronos"
+  },
+  "ordinary_1": {
+    "base": "weekday4",
+    "alpha": 0.35000000000000003,
+    "classic": "holt",
+    "winner": "blend"
+  },
+  "done_1": {
+    "base": "weekday4",
+    "alpha": 0.15000000000000002,
+    "classic": "avg28",
+    "winner": "blend"
+  },
+  "night_1": {
+    "base": "due",
+    "alpha": 0.0,
+    "classic": "due",
+    "winner": "due"
+  },
+  "total_1": {
+    "base": "balance56",
+    "alpha": 0.8,
+    "classic": "last",
+    "winner": "last"
+  },
+  "fresh_1": {
+    "base": "balance56",
+    "alpha": 0.6000000000000001,
+    "classic": "last",
+    "winner": "last"
+  },
+  "incoming_3": {
+    "base": "weekday4",
+    "alpha": 0.05,
+    "classic": "holt",
+    "winner": "holt"
+  },
+  "ordinary_3": {
+    "base": "weekday4",
+    "alpha": 0.4,
+    "classic": "avg28",
+    "winner": "blend"
+  },
+  "done_3": {
+    "base": "weekday4",
+    "alpha": 0.4,
+    "classic": "avg28",
+    "winner": "hybrid"
+  },
+  "night_3": {
+    "base": "due",
+    "alpha": 0.0,
+    "classic": "due",
+    "winner": "due"
+  },
+  "total_3": {
+    "base": "balance56",
+    "alpha": 1.0,
+    "classic": "last",
+    "winner": "last"
+  },
+  "fresh_3": {
+    "base": "balance56",
+    "alpha": 0.7000000000000001,
+    "classic": "balance14",
+    "winner": "hybrid"
+  },
+  "incoming_7": {
+    "base": "weekday4",
+    "alpha": 0.2,
+    "classic": "holt",
+    "winner": "holt"
+  },
+  "planning": {
+    "classic": "holt",
+    "hybrid": "blend",
+    "validation_mae": {
+      "last": 10.301587301587302,
+      "avg7": 7.6439909297052155,
+      "avg28": 8.459183673469386,
+      "season": 10.301587301587302,
+      "weekday4": 9.507936507936508,
+      "holt": 7.514536437680012,
+      "chronos": 7.797166975717696,
+      "correct": 8.921786678688866,
+      "blend": 8.045880260164775
+    }
+  },
+  "ordinary_7": {
+    "base": "weekday4",
+    "alpha": 0.5,
+    "classic": "avg28",
+    "winner": "avg28"
+  },
+  "done_7": {
+    "base": "weekday4",
+    "alpha": 0.7000000000000001,
+    "classic": "avg28",
+    "winner": "chronos"
+  },
+  "night_7": {
+    "base": "due",
+    "alpha": 0.0,
+    "classic": "due",
+    "winner": "due"
+  },
+  "total_7": {
+    "base": "balance56",
+    "alpha": 1.0,
+    "classic": "balance56",
+    "winner": "balance56"
+  },
+  "fresh_7": {
+    "base": "balance56",
+    "alpha": 1.0,
+    "classic": "last",
+    "winner": "hybrid"
+  },
+  "incoming_14": {
+    "base": "weekday4",
+    "alpha": 0.30000000000000004,
+    "classic": "holt",
+    "winner": "holt"
+  },
+  "ordinary_14": {
+    "base": "weekday4",
+    "alpha": 0.30000000000000004,
+    "classic": "last",
+    "winner": "last"
+  },
+  "done_14": {
+    "base": "weekday4",
+    "alpha": 1.0,
+    "classic": "last",
+    "winner": "last"
+  },
+  "night_14": {
+    "base": "due",
+    "alpha": 1.0,
+    "classic": "due",
+    "winner": "due"
+  },
+  "total_14": {
+    "base": "balance56",
+    "alpha": 1.0,
+    "classic": "balance56",
+    "winner": "balance56"
+  },
+  "fresh_14": {
+    "base": "balance56",
+    "alpha": 0.75,
+    "classic": "weekday4",
+    "winner": "hybrid"
+  },
+  "incoming_30": {
+    "base": "weekday4",
+    "alpha": 0.0,
+    "classic": "season",
+    "winner": "season"
+  },
+  "ordinary_30": {
+    "base": "weekday4",
+    "alpha": 0.25,
+    "classic": "holt",
+    "winner": "holt"
+  },
+  "done_30": {
+    "base": "weekday4",
+    "alpha": 0.65,
+    "classic": "avg7",
+    "winner": "avg7"
+  },
+  "night_30": {
+    "base": "due",
+    "alpha": 1.0,
+    "classic": "due",
+    "winner": "due"
+  },
+  "total_30": {
+    "base": "balance56",
+    "alpha": 1.0,
+    "classic": "balance56",
+    "winner": "balance56"
+  },
+  "fresh_30": {
+    "base": "balance56",
+    "alpha": 1.0,
+    "classic": "weekday4",
+    "winner": "weekday4"
+  }
+}

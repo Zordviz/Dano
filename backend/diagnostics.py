@@ -14,7 +14,7 @@ def run(ds):
     )
     scores = linked(ds).loc[x.id].A.to_numpy()
     ar = (x.created - START).dt.total_seconds().to_numpy()
-    ex = (x.exit.fillna(END) - START).dt.total_seconds().to_numpy()
+    ex = (x.exit.fillna(ds.b) - START).dt.total_seconds().to_numpy()
     y = (x.done.notna() & (x.done <= x.created + 14 * D)).to_numpy()
     ids = x.id.to_numpy()
     stored = pd.read_csv(OUT / "assignment.csv", dtype={"id": str})

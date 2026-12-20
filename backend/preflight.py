@@ -1,4 +1,4 @@
-"""Local check called by install.bat. All model loading is offline."""
+"""Private environment check only. All model loading is offline."""
 
 import sys, struct, importlib, hashlib, json
 from .storage import ROOT
