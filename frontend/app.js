@@ -26,7 +26,7 @@ async function read(name){
   cache.set(name,req)
   try{return await req}catch(e){cache.delete(name);throw e}
 }
-const state={mode:0,page:0,period:28,group:'all',view:0,h:7,method:'auto',target:'incoming',capacity:45,simCap:24,wait:3,share:100,track:'A',places:20,unit:0,eff:0,extra:0,choice:'HF',week:0}
+const state={mode:0,page:0,period:28,group:'all',view:0,h:7,method:'auto',target:'incoming',capacity:24,simCap:24,wait:3,share:100,track:'A',places:20,unit:0,eff:0,extra:0,choice:'HF',week:0}
 const S=state
 const sections=[['Обзор','Прогноз','Эффективность'],['Аналитика','Прогнозирование','Приоритет заявок','Симуляция и экономика']]
 const targets={incoming:'Новые заявки',total:'Все открытые',fresh:'Открытые до 14 дней',ordinary:'Остальные отмены',night:'Ночные отмены',done:'Завершения'}
@@ -104,8 +104,8 @@ function draw(el){
     if(!seq.length)continue
     const curve=path(seq.map(i=>[i,line.values[i]]))
     if(line.fill)svg+=`<path d="${curve}L${x(seq.at(-1))} ${B}H${x(seq[0])}Z" fill="${line.color}" opacity=".07"/>`
-    svg+=`<path d="${curve}" stroke="${line.color}" stroke-width="${line.dash?1.8:2.6}" fill="none" stroke-linejoin="round" ${line.dash?'stroke-dasharray="6 5"':''}/>`
-    if(!line.dash)for(const i of seq.length<=15?seq:[seq.at(-1)])svg+=`<circle cx="${x(i)}" cy="${y(line.values[i])}" r="3.7" fill="${line.color}" stroke="white" stroke-width="1.3"/>`
+    if(!line.onlyDot)svg+=`<path d="${curve}" stroke="${line.color}" stroke-width="${line.dash?1.8:2.6}" fill="none" stroke-linejoin="round" ${line.dash?'stroke-dasharray="6 5"':''}/>`
+    if(!line.dash)for(const i of (seq.length<=15?seq:[seq.at(-1)]))svg+=`<circle cx="${x(i)}" cy="${y(line.values[i])}" r="3.7" fill="${line.color}" stroke="white" stroke-width="1.3"/>`
   }
   if(o.mark!=null)svg+=`<path d="M${x(o.mark)} ${T}V${B}" stroke="#b04e14" stroke-dasharray="3 3"/>`
   el.innerHTML=svg+`<path class="cursor" stroke="#749794" visibility="hidden"/></svg><output hidden></output>`
@@ -147,9 +147,17 @@ async function overview(){
   csv=[['Дата','Новые','Открытые','До 14 дней','Завершения','Ночные отмены','Другие отмены','Повторные'],...dates.map(d=>[iso(d-1),...['incoming','total','fresh','done','night','ordinary','repeats'].map(k=>a[k][d])])]
   let body
   if(view===0){
-    body=kpis([['Открыты на конец дня',num(a.total[i])],['Моложе 14 дней',num(a.fresh[i])],[i<7?'Новые с начала':'Новые за 7 дней',num(add(a.incoming.slice(Math.max(1,i-6),i+1)))],['Изменение открытых за 7 дней',signed(delta)]])
-      +grid(sketch('Сколько заявок открыто',lines),advanced?block('За период',barSummary(a,dates),`<small>${span}</small>`):ageChart(a,i))
-    if(advanced)body+=sketch('Поступления и завершения',[trend('incoming',green),trend('done',cyan)])
+    if(!advanced)body=kpis([['Открыты на конец дня',num(a.total[i])],['Моложе 14 дней',num(a.fresh[i])],[i<7?'Новые с начала':'Новые за 7 дней',num(add(a.incoming.slice(Math.max(1,i-6),i+1)))],['Изменение открытых за 7 дней',signed(delta)]])
+      +grid(sketch('Сколько заявок открыто',lines),ageChart(a,i))
+    if(advanced){
+      const exits=line('Все выходы',dates.map(d=>a.done[d]+a.night[d]+a.ordinary[d]),orange)
+      const changes=dates.map(d=>a.total[d]-a.total[d-1])
+      body=kpis([['Новые за период',num(period('incoming'))],['Вышли из запаса',num(add(exits.values))],['Баланс',signed(add(changes))]])+
+        grid(sketch('Поступления и выходы',[trend('incoming',green,true),exits]),block('Причины выхода',
+          ['done','ordinary','night'].map((k,j)=>bar(targets[k],period(k),add(exits.values),num(period(k)),colors[j])).join('')+
+          note('Выходом считаем регистрацию завершения или отмены. Остаток показан на конец каждого дня.'),'<small>'+span+'</small>'))+
+          sketch('Открытые к концу дня',lines)
+    }
   }else if(view===1){
     const old=line('От 14 дней',dates.map(d=>a.total[d]-a.fresh[d]),green)
     body=grid(sketch('Как меняется состав',[lines[1],old]),ageChart(a,i))+note('Возраст считаем от создания записи. Из открытого статуса нельзя узнать, был ли звонок.')
@@ -168,10 +176,6 @@ async function overview(){
   }
   return head+body+(advanced?`<div class="row">${csvButton}<small>На графике ${span} · ${groupNames[group]}</small></div>`:'')
 }
-function barSummary(a,dates){
-  const flows=['incoming','done','night','ordinary'].map(k=>[targets[k],add(dates.map(d=>a[k][d]))])
-  return flows.map(([k,n],j)=>bar(k,n,Math.max(...flows.map(f=>f[1])),num(n),[green,cyan,orange,green][j])).join('')+`<div class="totals">Баланс открытых &nbsp; <b>${signed(a.total[dates.at(-1)]-a.total[dates[0]-1])}</b></div>`
-}
 function allocate(weights,budget){
   const total=add(weights)
   const ideal=weights.map(v=>budget*(total?v/total:1/weights.length))
@@ -179,6 +183,25 @@ function allocate(weights,budget){
   const order=range(ideal.length).sort((a,b)=>(ideal[b]-counts[b])-(ideal[a]-counts[a]))
   for(const i of order.slice(0,budget-add(counts)))counts[i]++
   return counts
+}
+// For each lead day use only past errors whose actual was known at the selected midnight.
+// Do not sum daily quantiles. The forecast total uses its own precomputed interval.
+function dailyBand(series,obs,at,h,n){
+  const bands=[Array(n).fill(null),Array(n).fill(null)]
+  for(let j=0;j<h;j++){
+    const errors=[]
+    for(let q=Math.max(1,at-j-56);q<at-j;q++){
+      if(series.path[q][j]!=null)errors.push(obs[q+j+1]-series.path[q][j]/100)
+    }
+    errors.sort((a,b)=>a-b)
+    if(errors.length<28)return null
+    for(const [side,p] of [[0,.1],[1,.9]]){
+      const pos=(errors.length-1)*p,k=Math.floor(pos),u=pos-k
+      const quantile=errors[k]*(1-u)+errors[Math.ceil(pos)]*u
+      bands[side].push(Math.max(0,series.path[at][j]/100+quantile))
+    }
+  }
+  return bands
 }
 function performance(panel,at,h,selected){
   const series=panel.series
@@ -205,20 +228,20 @@ async function forecasting(){
   const badges=k==='incoming'?kpis([['Ожидается заявок',num(value)],['Доступно контактов',num(slots)],[excess<0?'Не хватает контактов':'Запас контактов',num(Math.abs(excess)),excess<0?'warn':'good']]):
     kpis([['Прогноз',num(value,1)],['Диапазон 80%',interval],['Факт на горизонте',fact==null?'—':num(fact/100)]])
   const incoming=k==='incoming',isStock=['total','fresh'].includes(k)
-  const n=Math.min(21,i),len=incoming?n+h:n+1
+  const n=Math.min(21,i),len=n+h
   const hist=range(n,i-n+1)
   
   const actual=incoming?hist.map(d=>a[k][d]):hist.map(d=>isStock?a[k][d]:d<h?null:add(a[k].slice(d-h+1,d+1)))
-  const labels=hist.map(d=>fmt(d-1)).concat(incoming?range(h,i).map(d=>fmt(d)):[fmt(i+h-1)])
-  const path=incoming?s.path[i].map(v=>v/100):[value]
-  const lines=[line('История',actual,green,true),{...line('Прогноз',Array(n-1).fill(null).concat([actual.at(-1)],path),cyan),skip:n-1}]
+  const labels=hist.map(d=>fmt(d-1)).concat(range(h,i).map(d=>fmt(d)))
+  const path=incoming?s.path[i].map(v=>v/100):[...Array(h-1).fill(null),value]
+  const lines=[line('История',actual,green,true),{...line('Прогноз',Array(n-1).fill(null).concat([actual.at(-1)],path),cyan),skip:n-1,onlyDot:!incoming&&h>1}]
   if(incoming)lines.push(line('Контакты',Array(len).fill(S.capacity),orange,false,true))
-  const band=s.lo[i]!=null&&(!incoming||h===1)?[s.lo,s.hi].map(b=>[...Array(n).fill(null),b[i]/100]):null
+  const band=incoming&&h>1?dailyBand(s,a.incoming,i,h,n):s.lo[i]!=null?[s.lo,s.hi].map(b=>[...Array(n).fill(null),b[i]/100]):null
   const methodLine=advanced?note(`${methodNames[m]}${m==='blend'?(panel.trained[i]?' · вес базового метода '+panel.weight[i]+'%':' · фиксированные веса 50/50'):''}${k==='incoming'&&fact!=null?' · факт '+num(fact/100):''}`):''
   const extra=incoming&&interval!=='—'?`<span class="chip">За весь период · ${interval} заявок (80%)</span>`:''
   const labelText=incoming?'Поступления по дням':isStock?'Остаток к концу периода':`Количество за ${h} дн.`
   const graph=block(labelText,plot(labels,lines,{boundary:n,band})+`<div class="row">${extra}${methodLine}</div>`+
-      (incoming?note('Сценарий с одним контактом на новую заявку. Фактических звонков в данных нет.'):note(`Последняя точка — прогноз на конец ${fmt(i+h-1,true)}. История показана по дням.`)),legend(lines))
+      (incoming?note('Сценарий с одним контактом на новую заявку. Число звонков неизвестно.'):note(`Последняя точка — прогноз на конец ${fmt(i+h-1,true)}. История показана по дням.`)),legend(band?[...lines,line('Диапазон 80%',[],'#8bc9cf')]:lines))
   let schedule=''
   if(incoming){
     const plan=allocate(path,slots)
@@ -276,10 +299,10 @@ async function simulation(){
   const sorted=[...codes].sort((a,b)=>results[b][0]-results[a][0])
   const winner=sorted[0],base=results.S1[0],best=results[winner][0]
   const many=sorted.filter(k=>results[k][0]===best).length
-  const title=many===codes.length?'Одинаковый охват':many>1?'Лидеры по охвату · '+many:strategyNames[winner]
+  const title=diagnostic?'Диагностика · без рекомендации':many===codes.length?'Одинаковый охват':many>1?'Лидеры по охвату · '+many:strategyNames[winner]
   const slider=label(`Контактов в день · ${S.simCap}`,`<input type="range" data-key="simCap" min="0" max="60" value="${S.simCap}">`)
   const controls=advanced?pick('Режим','wait',[[0,'Отбор за день'],[1,'Очередь · 1 день'],[2,'Очередь · 2 дня'],[3,'Очередь · 3 дня'],[7,'Очередь · 7 дней']])+pick('Оценка','track',trackNames):''
-  const headingText=advanced?(batch?'Сравниваем все поступления дня сразу, без ожидания и выбытия.':'Заявка должна поступить до контакта, остаться открытой и уложиться в срок.'):'Очередь с ожиданием до 3 дней · 3 августа — 22 октября 2026'
+  const headingText=advanced?(batch?'Сравниваем все поступления дня сразу, без ожидания и выбытия.':'Отбираем поступившие заявки, которые ещё открыты и не превысили срок ожидания.'):'Очередь с ожиданием до 3 дней · 3 августа — 22 октября 2026'
   const header=heading(advanced?'Симуляция и экономика':'Эффективность',headingText,slider+controls)
   const settings=advanced?detail('Доступные ресурсы',`<div class="filters">${pick('Доля ресурсов','share',[[100,'100%'],[75,'75%'],[50,'50%'],[25,'25%']])}${pick('Мест в полную неделю','simCap',range(61).map(j=>[j,j*7]))}</div>`+note(`Доступно ${cap} в день в среднем · ${cap*7} в полную неделю · ${cap*81} за период. Дневной лимит после применения доли округляется вниз.`),'resource'):''
   const bars=codes.map((k,j)=>{
@@ -295,7 +318,7 @@ async function simulation(){
   const cols=['Вариант','Отобрано','С исходом','Охват','Разница',...(!batch&&cap===24?['Ожидание, ч','Закрылись','Истёк срок','Осталось']:[])]
   csv=[cols,...rows]
   return header+settings+(advanced?pitfall():'')+
-    kpis([['Охвачено при лучшем результате',`${best} из 315`],['Обработано в этом варианте',num(results[winner][1])],['Охват успешных заявок',pct(best,315)],['К порядку поступления',signed(best-base)]])+
+    kpis([[diagnostic?'Максимум в сравнении':'Охвачено при лучшем результате',`${best} из 315`],['Обработано в этом варианте',num(results[winner][1])],['Охват успешных заявок',pct(best,315)],['К порядку поступления',signed(best-base)]])+
     block('Сколько успешных заявок попало в отбор',bars+
       note('Успех — зарегистрированное завершение за 14 дней. В скобках разница с отбором по поступлению. Это историческое сравнение, без оценки дополнительных продаж.'),`<span class="chip">${title}</span>`)+
     (advanced?detail('Все стратегии и использование мест',table(cols,rows)+csvButton+note('3 805 поступлений, 315 завершений за 14 дней. В строках с прогнозом меняется распределение мест между днями. Суммарный бюджет сохраняется. Очередь обслуживается с 09:00 до 17:00. Показатели времени доступны для 24 мест в день.')):'')+plot2+
@@ -322,7 +345,7 @@ async function render(){
     const html=await page()
     if(turn!==rev)return
     observer.disconnect()
-    if(held&&page===simulation){
+    if(held&&page===simulation&&main.contains(held)){
       // Don't detach the range control while pointer capture is active.
       const temp=document.createElement('template')
       temp.innerHTML=html
