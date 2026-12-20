@@ -95,7 +95,7 @@ class Checks(unittest.TestCase):
                 self.assertEqual((a + b - c - d - e + f, g - a), (g, h))
 
     def test_04_future_invariance(self):
-        ds = data.Dataset(*__import__("fixture").demo())
+        ds = data.Dataset(*__import__("offline.fixture",fromlist=["demo"]).demo())
         t = ds.b - 60 * D
         past = ds.x[ds.x.created < t].copy()
         for c in ["cancel", "done", "exit"]:
