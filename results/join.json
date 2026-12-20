@@ -1,0 +1,17 @@
+{
+  "match": 3805,
+  "seconds": 3804,
+  "transition": 297,
+  "transition_deals": 182,
+  "haval": 161,
+  "fields": [
+    "zero_based_day",
+    "nearest_second_half_up",
+    "done14",
+    "pA_export",
+    "pB_export",
+    "haval",
+    "missing_to_make"
+  ],
+  "unmatched": 0
+}

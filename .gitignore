@@ -14,3 +14,7 @@ results/assignment.csv
 *.cbm
 offline_cache/
 .env
+
+screens/
+
+results/forecast.parquet

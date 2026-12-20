@@ -1,0 +1,12 @@
+{
+ "frozen":"19.12.2026, before dynamic simulation; retrospective test previously examined",
+ "test":["2026-08-03","2026-10-23"], "forecast_validation":["2026-04-01","2026-08-03"],
+ "budget_per_day":24,"start_hour":9,"shift_hours":8,"day_min":0,"day_max":36,"wait_hours":72,
+ "criterion":"H14 completions selected before closure and deadline; cohort by creation; end of test censoring shown separately",
+ "primary":"S6 minus S1", "incremental":["S6-S4","S6-S5","S4-S1","hybrid FIFO-S1"],
+ "allocation":"global scenario with staff time movable, no observed contact history; weekly blocks, final 4 days prorated; service spread evenly at slot midpoints",
+ "rank":"A Platt, immutable OOT reference where uniquely linked. B only diagnostic. No labels in planning or ranking.",
+ "hybrid":"validation MAE for incoming h=7 using only known histories, ensemble vs residual, fixed at test start",
+ "uncertainty":"paired circular two-week block bootstrap of 11 weekly creation cohorts, seed 19. Descriptive sensitivity only",
+ "sensitivity":"20..100 percent of pretest 28-day mean, waiting 24/72/168h, redistribution capped/uncapped, exclude transition, calendar subperiods"
+}

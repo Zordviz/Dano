@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: zordviz-dano
+    runtime: python
+    plan: free
+    buildCommand: pip install --no-cache-dir -r requirements-render.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: PROPER_NO_BROWSER
+        value: "1"
