@@ -24,6 +24,8 @@ h2{font-size:20px;letter-spacing:-.3px;line-height:1.2}
 h3{font-size:16px}
 .heading,.title,footer{justify-content:space-between}
 .heading{margin:23px 0 16px}
+.research{margin:0 0 16px;padding:9px 14px;background:var(--pale);color:var(--ink);border-radius:8px;font-size:14px;text-wrap:pretty}
+.research strong{color:var(--green)}
 .heading>div:first-child{flex:1;min-width:min(100%,320px)}
 .heading p,.note,small,footer,label,.keys,.hint{color:var(--mute);font-size:14px}
 .heading p,.note{margin-top:7px}

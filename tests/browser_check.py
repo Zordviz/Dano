@@ -50,6 +50,13 @@ with TestClient(app) as api, sync_playwright() as pw:
                 txt=p.locator('body').inner_text()
                 assert 'Настройки' not in txt
                 if not mode: assert not any(s in txt for s in ['Chronos','MAE','CatBoost','S1','Экспериментальная','Сбросить'])
+                if not mode:
+                    assert ('Деньги или вовлечённость?' in txt)==(i==0)
+                    if i==2:
+                        assert 'Очередь с ожиданием до 1 дня' in txt
+                        for hits in (245,254,253): assert f'{hits} ·' in txt
+                elif i==3:
+                    assert p.locator('select[data-key=wait]').input_value()=='3'
                 p.evaluate('window.scrollTo(0,0)')
                 p.screenshot(path=str(out/f'{w}_{mode}_{i}.png'),full_page=True)
                 if i==2 and mode: assert p.locator('select[data-key=track]').input_value()=='A'

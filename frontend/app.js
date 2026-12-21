@@ -138,8 +138,9 @@ async function overview(){
   const delta=i>=8?a.total[i]-a.total[i-7]:null
   const filters=dateField('date',0,end-1)+pick('Период','period',{7:'7 дней',28:'28 дней',90:'90 дней',493:'Весь период'})+
     (advanced&&view!==3?pick('Управление','group',groupNames):'')
+  const research='<p class="research">Интерактивный стенд команды PROPER к исследованию <strong>«Деньги или вовлечённость?»</strong> · прогноз потока и отбор по расширенной модели Т-Авто</p>'
   const head=heading(advanced?'Аналитика':'Обзор заявок',advanced?'':`На конец дня ${fmt(i-1,true)} · все управления`,filters)+
-    (advanced?switcher('view',['Динамика','Возраст','Отмены','Управления','Повторные обращения']):'')
+    (advanced?switcher('view',['Динамика','Возраст','Отмены','Управления','Повторные обращения']):research)
   const span=`${labels[0]} — ${labels.at(-1)}`
   const trend=(k,c,fill=false)=>line(targets[k]||'Повторные',dates.map(d=>a[k][d]),c,fill)
   const lines=[trend('total',green,true),trend('fresh',cyan)]
@@ -289,7 +290,7 @@ function economic(codes,selected,results){
     note(threshold==null?'Положительный эффект при этих параметрах не достигается.':threshold>100?'При заданных затратах достичь окупаемости нельзя.':`Порог окупаемости — ${num(threshold,2)}% влияния.`),'economy')
 }
 async function simulation(){
-  const advanced=!!S.mode,wait=advanced?S.wait:3,batch=wait===0
+  const advanced=!!S.mode,wait=advanced?S.wait:1,batch=wait===0
   const grid=await read('sim'+wait)
   const cap=Math.floor(S.simCap*(advanced?S.share:100)/100)
   const results=grid[cap]
@@ -302,7 +303,7 @@ async function simulation(){
   const title=diagnostic?'Диагностика · без рекомендации':many===codes.length?'Одинаковый охват':many>1?'Лидеры по охвату · '+many:strategyNames[winner]
   const slider=label(`Контактов в день · ${S.simCap}`,`<input type="range" data-key="simCap" min="0" max="60" value="${S.simCap}">`)
   const controls=advanced?pick('Режим','wait',[[0,'Отбор за день'],[1,'Очередь · 1 день'],[2,'Очередь · 2 дня'],[3,'Очередь · 3 дня'],[7,'Очередь · 7 дней']])+pick('Оценка','track',trackNames):''
-  const headingText=advanced?(batch?'Сравниваем все поступления дня сразу, без ожидания и выбытия.':'Отбираем поступившие заявки, которые ещё открыты и не превысили срок ожидания.'):'Очередь с ожиданием до 3 дней · 3 августа — 22 октября 2026'
+  const headingText=advanced?(batch?'Сравниваем все поступления дня сразу, без ожидания и выбытия.':'Отбираем поступившие заявки, которые ещё открыты и не превысили срок ожидания.'):`Очередь с ожиданием до ${wait} дня · 3 августа — 22 октября 2026`
   const header=heading(advanced?'Симуляция и экономика':'Эффективность',headingText,slider+controls)
   const settings=advanced?detail('Доступные ресурсы',`<div class="filters">${pick('Доля ресурсов','share',[[100,'100%'],[75,'75%'],[50,'50%'],[25,'25%']])}${pick('Мест в полную неделю','simCap',range(61).map(j=>[j,j*7]))}</div>`+note(`Доступно ${cap} в день в среднем · ${cap*7} в полную неделю · ${cap*81} за период. Дневной лимит после применения доли округляется вниз.`),'resource'):''
   const bars=codes.map((k,j)=>{
