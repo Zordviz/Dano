@@ -104,6 +104,7 @@ th,td{padding:9px 8px}.title{margin-bottom:10px}.grid .bar{margin:12px 0}
 svg text{font-size:11px}footer{font-size:12px}
 }
 .datelabel{font-size:13px;color:var(--mute);margin-bottom:4px}
-.prob{display:inline-block;width:min(19vw,200px);height:9px;background:#edf3f1;margin-right:12px;vertical-align:middle;border-radius:4px;overflow:hidden}
+.probability{display:grid;grid-template-columns:min(19vw,200px) 6ch;justify-content:end;align-items:center;column-gap:12px;font-variant-numeric:tabular-nums}
+.prob{height:9px;background:#edf3f1;border-radius:4px;overflow:hidden}
 .prob i{display:block;height:100%;background:var(--aqua)}
 @media(max-width:760px){.calendar{flex:auto}.calendar .date select{flex:auto}.filters label:has([type=range]){flex-basis:100%}}

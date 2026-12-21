@@ -26,7 +26,7 @@ async function read(name){
   cache.set(name,req)
   try{return await req}catch(e){cache.delete(name);throw e}
 }
-const state={mode:0,page:0,period:28,group:'all',view:0,h:7,method:'auto',target:'incoming',capacity:24,simCap:24,wait:3,share:100,track:'A',places:20,unit:0,eff:0,extra:0,choice:'HF',week:0}
+const state={mode:0,page:0,period:28,group:'all',view:0,h:7,method:'auto',target:'incoming',capacity:24,simCap:24,wait:1,share:100,track:'A',places:20,unit:0,eff:0,extra:0,choice:'HF',week:0}
 const S=state
 const sections=[['Обзор','Прогноз','Эффективность'],['Аналитика','Прогнозирование','Приоритет заявок','Симуляция и экономика']]
 const targets={incoming:'Новые заявки',total:'Все открытые',fresh:'Открытые до 14 дней',ordinary:'Остальные отмены',night:'Ночные отмены',done:'Завершения'}
@@ -266,7 +266,7 @@ async function priority(){
   let current=0
   const filtered=rows.map(([rank,n,p,hits])=>{
     current+=n
-    return [rank,n,`<div class="prob"><i style="width:${p*100}%"></i></div>${num(100*p,1)}%`,hits,current<=limit?'В отборе':'—']
+    return [rank,n,`<div class="probability"><span class="prob"><i style="width:${p*100}%"></i></span><span>${num(100*p,1)}%</span></div>`,hits,current<=limit?'В отборе':'—']
   })
   const chosen=rows.slice(0,limits.indexOf(limit))
   const sum=add(chosen.map(r=>r[1]*r[2]))

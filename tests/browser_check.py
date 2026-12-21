@@ -55,8 +55,13 @@ with TestClient(app) as api, sync_playwright() as pw:
                     if i==2:
                         assert 'Очередь с ожиданием до 1 дня' in txt
                         for hits in (245,254,253): assert f'{hits} ·' in txt
+                elif i==2:
+                    # The first day has both single- and double-digit percentages.
+                    tracks=p.locator('.prob').evaluate_all('els => els.map(el => el.getBoundingClientRect().left)')
+                    assert len(tracks)>1 and max(tracks)-min(tracks)<0.5,tracks
                 elif i==3:
-                    assert p.locator('select[data-key=wait]').input_value()=='3'
+                    assert p.locator('select[data-key=wait]').input_value()=='1'
+                    for hits in (245,254,253): assert f'{hits} ·' in txt
                 p.evaluate('window.scrollTo(0,0)')
                 p.screenshot(path=str(out/f'{w}_{mode}_{i}.png'),full_page=True)
                 if i==2 and mode: assert p.locator('select[data-key=track]').input_value()=='A'
